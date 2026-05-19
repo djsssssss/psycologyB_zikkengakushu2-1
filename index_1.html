@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A○B = 2A + B − 1</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    background: #f5f5f0;
+    color: #1a1a1a;
+    margin: 0;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .container {
+    width: 100%;
+    max-width: 640px;
+    background: #ffffff;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 2rem;
+  }
+  .header {
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .header-title {
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0 0 0.5rem;
+    color: #1a1a1a;
+  }
+  .header-desc {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.7;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  h2 {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0 0 1rem;
+    color: #555;
+  }
+  .progress {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 1rem;
+  }
+  .problem {
+    font-size: 32px;
+    font-weight: 500;
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: #f8f8f3;
+    border-radius: 8px;
+    text-align: center;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    word-break: break-word;
+  }
+  .answer-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+  input[type="text"] {
+    flex: 1;
+    padding: 12px 14px;
+    font-size: 16px;
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+  }
+  input[type="text"]:focus {
+    border-color: #888;
+  }
+  button {
+    padding: 12px 20px;
+    font-size: 14px;
+    background: #1a1a1a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  button:hover { background: #333; }
+  button.secondary {
+    background: transparent;
+    color: #1a1a1a;
+    border: 1px solid rgba(0,0,0,0.15);
+  }
+  button.secondary:hover { background: #f5f5f0; }
+  .timer {
+    font-size: 13px;
+    color: #888;
+    text-align: center;
+    margin-top: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    font-weight: 500;
+    color: #666;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+  td.correct { color: #1d7d4a; }
+  td.wrong { color: #c43030; }
+  .summary {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: #f8f8f3;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .summary strong {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .actions {
+    margin-top: 1.5rem;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .name-row {
+    margin-bottom: 1rem;
+  }
+  .name-row label {
+    display: block;
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1 class="header-title">A○B = 2A + B − 1</h1>
+    <p class="header-desc">画面に表示された問題に、できるだけ早く答えてください。
+答えを入力して「提出」を押すと、次の問題が表示されます。</p>
+  </div>
+
+  <div id="start-view">
+    <div class="name-row">
+      <label for="participant-name">お名前(任意)</label>
+      <input type="text" id="participant-name" placeholder="例:山田太郎" autocomplete="off">
+    </div>
+    <div class="actions">
+      <button id="start-btn">開始</button>
+    </div>
+  </div>
+
+  <div id="quiz-view" style="display:none;">
+    <div class="progress" id="progress">問題 1 / 10</div>
+    <div class="problem" id="problem">準備中…</div>
+    <div class="answer-row">
+      <input type="text" id="answer" placeholder="答えを入力" autocomplete="off">
+      <button id="submit-btn">提出</button>
+    </div>
+    <div class="timer" id="timer">0.00 秒</div>
+  </div>
+
+  <div id="result-view" style="display:none;">
+    <h2>結果</h2>
+    <div class="summary" id="summary"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>問題</th>
+          <th>回答</th>
+          <th>正解</th>
+          <th>時間</th>
+        </tr>
+      </thead>
+      <tbody id="result-body"></tbody>
+    </table>
+    <div class="actions">
+      <button class="secondary" id="export-btn">CSV書き出し</button>
+      <button id="restart-btn">もう一度</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const PROBLEMS = [
+    { question: "1○2", answer: "3" },
+    { question: "2○3", answer: "6" },
+    { question: "3○1", answer: "6" },
+    { question: "4○2", answer: "9" },
+    { question: "2○4", answer: "7" },
+    { question: "1○3", answer: "4" },
+    { question: "3○4", answer: "9" },
+    { question: "4○1", answer: "8" },
+    { question: "2○2", answer: "5" },
+    { question: "3○3", answer: "8" }
+  ];
+
+  let currentIdx = 0;
+  let startTime = 0;
+  let timerInterval = null;
+  let participantName = "";
+  const records = [];
+
+  const $startView   = document.getElementById('start-view');
+  const $quizView    = document.getElementById('quiz-view');
+  const $resultView  = document.getElementById('result-view');
+  const $problem     = document.getElementById('problem');
+  const $answer      = document.getElementById('answer');
+  const $submit      = document.getElementById('submit-btn');
+  const $progress    = document.getElementById('progress');
+  const $timer       = document.getElementById('timer');
+  const $resultBody  = document.getElementById('result-body');
+  const $summary     = document.getElementById('summary');
+  const $name        = document.getElementById('participant-name');
+
+  function showView(name) {
+    $startView.style.display  = (name === 'start')  ? 'block' : 'none';
+    $quizView.style.display   = (name === 'quiz')   ? 'block' : 'none';
+    $resultView.style.display = (name === 'result') ? 'block' : 'none';
+  }
+
+  function start() {
+    participantName = $name.value.trim();
+    currentIdx = 0;
+    records.length = 0;
+    showView('quiz');
+    showProblem();
+  }
+
+  function showProblem() {
+    $problem.textContent = PROBLEMS[currentIdx].question;
+    $progress.textContent = `問題 ${currentIdx + 1} / ${PROBLEMS.length}`;
+    $answer.value = '';
+    $answer.focus();
+    startTime = performance.now();
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(updateTimer, 50);
+  }
+
+  function updateTimer() {
+    const elapsed = (performance.now() - startTime) / 1000;
+    $timer.textContent = elapsed.toFixed(2) + ' 秒';
+  }
+
+  function submitAnswer() {
+    const elapsed = performance.now() - startTime;
+    const userAns = $answer.value.trim();
+    if (userAns === '') return;
+
+    const correct = String(PROBLEMS[currentIdx].answer).trim();
+    records.push({
+      question: PROBLEMS[currentIdx].question,
+      answer: correct,
+      userAnswer: userAns,
+      correct: userAns === correct,
+      timeMs: elapsed,
+    });
+
+    currentIdx++;
+    if (currentIdx >= PROBLEMS.length) {
+      finish();
+    } else {
+      showProblem();
+    }
+  }
+
+  function finish() {
+    clearInterval(timerInterval);
+    showView('result');
+
+    let totalMs = 0, correctCount = 0;
+    records.forEach(r => {
+      totalMs += r.timeMs;
+      if (r.correct) correctCount++;
+    });
+    const avg = totalMs / records.length / 1000;
+    const total = totalMs / 1000;
+
+    const nameLine = participantName
+      ? `<div>お名前: <strong>${escapeHtml(participantName)}</strong></div>`
+      : '';
+    $summary.innerHTML = `
+      ${nameLine}
+      <div>正答数: <strong>${correctCount} / ${records.length}</strong></div>
+      <div>合計時間: <strong>${total.toFixed(2)} 秒</strong></div>
+      <div>平均時間: <strong>${avg.toFixed(2)} 秒</strong></div>
+    `;
+
+    $resultBody.innerHTML = '';
+    records.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td>${escapeHtml(r.question)}</td>
+        <td class="${r.correct ? 'correct' : 'wrong'}">${escapeHtml(r.userAnswer)}</td>
+        <td>${escapeHtml(r.answer)}</td>
+        <td>${(r.timeMs / 1000).toFixed(2)} 秒</td>
+      `;
+      $resultBody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  function exportCSV() {
+    const header = ['name', 'index', 'question', 'user_answer', 'correct_answer', 'is_correct', 'time_seconds'];
+    const rows = records.map((r, i) => [
+      `"${participantName.replace(/"/g, '""')}"`,
+      i + 1,
+      `"${r.question.replace(/"/g, '""')}"`,
+      `"${r.userAnswer.replace(/"/g, '""')}"`,
+      `"${r.answer.replace(/"/g, '""')}"`,
+      r.correct ? 1 : 0,
+      (r.timeMs / 1000).toFixed(3),
+    ].join(','));
+    const csv = [header.join(','), ...rows].join('\n');
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeName = participantName.replace(/[^\p{L}\p{N}_-]/gu, '') || 'result';
+    a.href = url;
+    a.download = `${safeName}_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function restart() {
+    $name.value = participantName;
+    showView('start');
+    $name.focus();
+  }
+
+  document.getElementById('start-btn').addEventListener('click', start);
+  $submit.addEventListener('click', submitAnswer);
+  $answer.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submitAnswer();
+  });
+  $name.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') start();
+  });
+  document.getElementById('export-btn').addEventListener('click', exportCSV);
+  document.getElementById('restart-btn').addEventListener('click', restart);
+
+  showView('start');
+</script>
+</body>
+</html>
